@@ -1,0 +1,56 @@
+# Prompt 06 [Opcional] — Hooks Determinísticos no Windows (`.agents/hooks.json`)
+
+## 1. Objetivo e Camada
+- **Camada:** Avançado Opcional (use quando quiser garantias mecânicas locais para lint, testes rápidos, proteção de segredos e gate antes de encerrar a sessão).
+- **Objetivo:** Configurar `.agents/hooks.json` e scripts portáveis para **Windows** (`cmd /c`) executando checagens automáticas pós-edição e impedindo encerramento enquanto testes ou tasks da fase falharem.
+
+## 2. Pré-requisitos e Sessão Recomendada
+- Núcleo Essencial (`01` a `05`) concluído (Scaffold + Skills prontos).
+- Ter **Python**, **Node.js** ou PowerShell disponível no `PATH` do Windows para os scripts auxiliares.
+- **Compatibilidade IDE:** `.agents/hooks.json` roda nativamente no **Antigravity (IDE / App 2.0 / CLI `agy`)**. Se você também abrir o projeto no Android Studio, os hooks não atrapalham o build nem o Gradle.
+- **Sessão:** Nova conversa na raiz do projeto.
+
+## 3. Artefatos Antigravity Envolvidos
+- `.agents/hooks.json` (chaves em `camelCase`, apenas `"type": "command"`).
+- `.agents/hooks/` (scripts portáveis em Python/Node/PowerShell; lembre que o diretório de execução é `.agents/`).
+
+## 4. Prompt Pronto para Copiar
+
+````markdown
+Leia `AGENTS.md`, `PLAN.md` e `.agents/state/tasks.json`.
+
+Configure hooks determinísticos para este projeto novo no modelo oficial do Google Antigravity para **Windows** (`cmd /c`).
+
+REGRAS TÉCNICAS OBRIGATÓRIAS DO ANTIGRAVITY:
+1. Crie um único `.agents/hooks.json` (onde cada chave de nível raiz é o nome do hook — sem envolver em `"hooks": {}` — contendo os eventos suportados) e salve os scripts auxiliares em `.agents/hooks/`.
+2. Detecte qual runtime está disponível na máquina (`python`, `node` ou `powershell`) e escreva os scripts nessa linguagem de forma 100% compatível com Windows (NÃO use scripts `.sh` bash nem dependa de `jq`).
+3. Considere que o working directory ao executar cada comando é a pasta que contém `hooks.json` (`.agents/`).
+4. Respeite o contrato JSON `camelCase` do Antigravity:
+   - Apenas `"type": "command"` é suportado.
+   - `PreToolUse` e `PostToolUse` usam `{ "matcher": "...", "hooks": [...] }`.
+   - `SessionStart`, `PreInvocation`, `PostInvocation` e `Stop` usam lista direta de handlers.
+   - Em `PreToolUse`, leia `toolCall.name` e `toolCall.args` do `stdin` e retorne `{"decision": "allow" | "deny" | "ask" | "force_ask", "reason": "..."}`.
+   - Em `PostToolUse`, retorne exatamente `{}` em `stdout`.
+   - Em `SessionStart`, retorne o envelope aninhado exato `{"injectSteps": [{"systemMessage": {"systemMessage": "..."}}]}`.
+   - Em `Stop`, leia `terminationReason` e `executionNum`: NUNCA bloqueie quando `terminationReason` for `"USER_CANCELED"`, `"ERROR"`, `"MAX_INVOCATIONS"` ou `"MAX_FORCED_INVOCATIONS"`, e inclua trava anti-loop (se `executionNum > 2`, permita encerrar). Se testes falharem em `"NO_TOOL_CALL"`, retorne `{"decision": "continue", "reason": "..."}`.
+
+Configure os seguintes hooks adequados à stack real definida no `AGENTS.md` (ajuste o `matcher` de edição para cobrir os nomes de step ativos na superfície em uso, ex.: `edit_file|write_file|write_to_file|replace_file_content`):
+1. **`protect-secrets-and-git` (`PreToolUse`, matcher `"*"`)**:
+   - Bloqueia (`"decision": "deny"`) leitura/edição de `.env`, `.env.*`, `*.pem`, `*.key`, `*.jks`, `credentials*.json` e comandos destrutivos (`rm -rf`, `git push --force`, `reset --hard`).
+2. **`post-edit-lint-and-fast-test` (`PostToolUse`, matcher `"edit_file|write_file|write_to_file|replace_file_content"`)**:
+   - Roda o linter/typecheck rápido ou testes unitários rápidos da stack configurada no `AGENTS.md` (com timeout curto para não travar o fluxo) e retorna `{}`.
+3. **`stop-quality-gate` (`Stop`)**:
+   - Quando `terminationReason === "NO_TOOL_CALL"`, roda a suíte de testes definida no `AGENTS.md` (se houver código alterado) e verifica se alguma task em `.agents/state/tasks.json` foi marcada como `"done"` sem `"evidence"`; se falhar, retorna `{"decision": "continue", "reason": "..."}` explicando o que falta corrigir.
+4. **`session-context-pointer` (`SessionStart`)**:
+   - Retorna `{"injectSteps": [{"systemMessage": {"systemMessage": "Consulte .agents/knowledge/INDEX.md e .agents/state/tasks.json antes de implementar."}}]}`.
+
+Ao concluir:
+- Teste todos os scripts simulando os JSONs de `stdin` do Antigravity (incluindo um caso de bloqueio `"deny"` e um de liberação `"allow"`).
+- Mostre os comandos executados e os outputs reais obtidos.
+````
+
+## 5. Checklist de Validação Humana
+- [ ] Todos os scripts em `.agents/hooks/` rodam nativamente no Windows sem exigir Bash/WSL/`jq`?
+- [ ] O `.agents/hooks.json` usa os eventos oficiais (`SessionStart`, `PreToolUse`, `PostToolUse`, `PreInvocation`, `PostInvocation`, `Stop`) e payloads `camelCase`?
+- [ ] Os testes simulados comprovaram bloqueio de segredos (`"deny"`) e execução limpa em edição normal (`"allow"`)?
+- [ ] O `Stop` hook possui trava anti-loop (`executionNum`) e ignora `USER_CANCELED`/`ERROR`?

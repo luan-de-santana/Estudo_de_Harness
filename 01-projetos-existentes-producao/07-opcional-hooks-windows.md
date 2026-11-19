@@ -1,0 +1,61 @@
+# Prompt 07 [Opcional] — Hooks Determinísticos no Windows (`.agents/hooks.json`)
+
+## 1. Objetivo e Camada
+- **Camada:** Avançado Opcional (use quando quiser **enforcement determinístico** que não dependa da boa vontade do modelo).
+- **Objetivo:** Configurar `.agents/hooks.json` com scripts portáveis para **Windows** (`cmd /c`) protegendo arquivos sensíveis e módulos de risco `ALTO`, rodando checagens rápidas pós-edição e validando testes antes de o agente encerrar.
+
+## 2. Pré-requisitos e Sessão Recomendada
+- Núcleo Essencial (`01` a `06`) configurado.
+- Ter **Python** ou **Node.js** disponível no `PATH` do Windows (ou usar PowerShell) para executar os scripts dos hooks — **nunca** use scripts bash `.sh` com `jq`/`chmod +x` no Windows.
+- **Compatibilidade IDE:** `.agents/hooks.json` é executado pelo runtime completo do **Antigravity (IDE / App 2.0 / CLI `agy`)**. Se você também abre o projeto no Android Studio (ex.: Kotlin), os hooks simplesmente ficam inativos fora do runtime Antigravity sem atrapalhar o Gradle/IDE.
+- **Sessão:** Nova conversa na raiz do projeto.
+
+## 3. Artefatos Antigravity Envolvidos
+- `.agents/hooks.json` (contrato oficial em `camelCase`, apenas `"type": "command"`).
+- `.agents/hooks/` (scripts portáveis em Python, Node ou PowerShell; lembre que o diretório de trabalho ao rodar um hook é a própria pasta `.agents/` onde está o `hooks.json`).
+- Referência oficial dos eventos suportados no Antigravity:
+  - `PreToolUse` / `PostToolUse` (agrupados com `matcher` + `hooks`)
+  - `SessionStart`, `PreInvocation`, `PostInvocation`, `Stop` (listas diretas de handlers)
+
+## 4. Prompt Pronto para Copiar
+
+````markdown
+Leia `AGENTS.md`, `.agents/knowledge/dependency-map.md` e `.agents/state/tasks.json`.
+
+Configure hooks determinísticos para este projeto no modelo oficial do Google Antigravity para **Windows** (`cmd /c`).
+
+REGRAS TÉCNICAS OBRIGATÓRIAS DO ANTIGRAVITY:
+1. Crie um único arquivo `.agents/hooks.json` (onde cada chave de nível raiz é o nome do hook — sem envolver em `"hooks": {}` — e dentro de cada hook vão os eventos `SessionStart`, `PreToolUse`, `PostToolUse`, `PreInvocation`, `PostInvocation`, `Stop`) e coloque os scripts auxiliares em `.agents/hooks/`.
+2. Detecte qual runtime está disponível na máquina (`python`, `node` ou `powershell`) e escreva os scripts nessa linguagem de forma 100% compatível com Windows (NÃO use scripts `.sh` bash nem dependa de `jq`).
+3. Lembre-se de que o working directory da execução do hook é a pasta que contém `hooks.json` (`.agents/`), portanto ajuste os caminhos relativos corretamente (ex.: `python ./hooks/check_secrets.py`).
+4. Todos os payloads JSON em `stdin` e `stdout` usam chaves em `camelCase` conforme contrato do Antigravity:
+   - Apenas `"type": "command"` é suportado.
+   - `PreToolUse` e `PostToolUse` usam estrutura agrupada `{ "matcher": "...", "hooks": [...] }`.
+   - `SessionStart`, `PreInvocation`, `PostInvocation` e `Stop` usam lista direta de handlers (sem `matcher`).
+   - Em `PreToolUse`, leia `toolCall.name` e `toolCall.args` do `stdin` e retorne `{"decision": "allow" | "deny" | "ask" | "force_ask", "reason": "..."}`.
+   - Em `PostToolUse`, retorne exatamente `{}` em `stdout` após executar a checagem (erros/avisos vão para `stderr`/log).
+   - Em `SessionStart`, retorne o envelope aninhado exato `{"injectSteps": [{"systemMessage": {"systemMessage": "..."}}]}`.
+   - Em `Stop`, leia `terminationReason` e `executionNum`: NUNCA bloqueie quando `terminationReason` for `"USER_CANCELED"`, `"ERROR"`, `"MAX_INVOCATIONS"` ou `"MAX_FORCED_INVOCATIONS"`, e garanta proteção anti-loop (ex.: se `executionNum > 2`, permita encerrar). Para continuar quando testes falharem em `"NO_TOOL_CALL"`, retorne `{"decision": "continue", "reason": "..."}`.
+
+Crie e configure estes hooks adequados à stack real do projeto (ajuste o `matcher` de edição para cobrir os nomes de step ativos na superfície em uso, ex.: `edit_file|write_file|write_to_file|replace_file_content`):
+1. **`protect-sensitive-files` (`PreToolUse`, matcher `"*"`)**:
+   - Bloqueia (`"decision": "deny"`) leitura/escrita em arquivos sensíveis (`.env`, `.env.*`, `*.pem`, `*.key`, `*.jks`, `*.keystore`, `credentials*.json`) e comandos destrutivos de shell (`rm -rf`, `git push --force`, `reset --hard`, drop de banco).
+2. **`guard-critical-modules` (`PreToolUse`, matcher `"edit_file|write_file|write_to_file|replace_file_content|run_command"`)**:
+   - Se o caminho alvo corresponder aos módulos classificados como risco `ALTO` em `.agents/knowledge/dependency-map.md`, retorna `"decision": "ask"` com motivo citando o risco e quantos dependentes existem.
+3. **`post-edit-verify` (`PostToolUse`, matcher `"edit_file|write_file|write_to_file|replace_file_content"`)**:
+   - Roda o linter/checagem rápida ou teste unitário rápido da stack definida no `AGENTS.md` (se existir e for rápido; com timeout curto) e retorna `{}`.
+4. **`stop-test-gate` (`Stop`)**:
+   - Quando `terminationReason === "NO_TOOL_CALL"`, verifica se houve edição de código na sessão e roda os testes rápidos/críticos configurados no `AGENTS.md`; se falharem, retorna `{"decision": "continue", "reason": "..."}` com a falha resumida (respeitando proteção anti-loop).
+5. **`knowledge-reminder` (`SessionStart`)**:
+   - Retorna `{"injectSteps": [{"systemMessage": {"systemMessage": "Consulte .agents/knowledge/INDEX.md, dependency-map.md e .agents/state/tasks.json antes de editar código."}}]}`.
+
+Ao terminar:
+- Teste cada script localmente simulando o JSON de `stdin` esperado pelo Antigravity (inclusive um caso de bloqueio `"deny"`/`"ask"` e um caso `"allow"`).
+- Mostre os comandos de teste executados e seus outputs reais.
+````
+
+## 5. Checklist de Validação Humana
+- [ ] Todos os scripts em `.agents/hooks/` funcionam no Windows sem depender de Bash/WSL/`jq`?
+- [ ] O `.agents/hooks.json` usa nomes de eventos válidos (`SessionStart`, `PreToolUse`, `PostToolUse`, `PreInvocation`, `PostInvocation`, `Stop`) e chaves `camelCase`?
+- [ ] Os scripts foram testados com JSON simulado no `stdin` provando que segredos são bloqueados (`"deny"`) e comandos normais passam (`"allow"`)?
+- [ ] O hook de `Stop` só bloqueia em `NO_TOOL_CALL` e possui trava anti-loop (`executionNum`) para não travar a sessão em ciclo infinito?

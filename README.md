@@ -1,0 +1,32 @@
+# Guia de Harness para Google Antigravity
+
+Coleção prática de prompts, fluxos e convenções para estruturar **Engenharia de Contexto (Harness)** usando os artefatos nativos do **Google Antigravity** (`AGENTS.md`, `GEMINI.md`, `.agents/rules/`, `.agents/skills/`, `.agents/state/tasks.json`, `.agents/knowledge/` e `.agents/hooks.json`), com foco em **Windows** e portabilidade para fluxos em **Android Studio / Kotlin** e outras stacks.
+
+## Por onde começar
+
+Leia primeiro o guia de arquitetura e mapeamento de artefatos:
+
+- **[GUIA-HARNESS-ANTIGRAVITY.md](GUIA-HARNESS-ANTIGRAVITY.md)** — princípios, modelo oficial de artefatos do Antigravity e regras de operação.
+
+Depois, escolha a trilha correspondente ao estado do seu projeto e execute os prompts **na ordem exata**:
+
+1. **Projeto já existente em produção** (sem `SPEC.md`, `AGENTS.md` ou `GEMINI.md`):
+   - Comece por **[01-projetos-existentes-producao/00-visao-geral-e-ordem.md](01-projetos-existentes-producao/00-visao-geral-e-ordem.md)**
+2. **Projeto novo do zero**:
+   - Comece por **[02-projetos-novos/00-visao-geral-e-ordem.md](02-projetos-novos/00-visao-geral-e-ordem.md)**
+
+## Como usar este guia
+
+- **Uma sessão por papel:** respeite as quebras de conversa indicadas em cada trilha (não misture descoberta/planejamento com implementação ou code review).
+- **Núcleo primeiro, camada opcional depois:** execute o núcleo essencial (`01` a `06` em projetos existentes; `01` a `05` em projetos novos) antes de adicionar hooks no Windows, servidores MCP ou auditoria visual de UI.
+- **Valide os checklists:** cada prompt termina com um checklist de validação humana antes de avançar para o próximo passo.
+
+## Estrutura do repositório
+
+- `GUIA-HARNESS-ANTIGRAVITY.md` — visão geral, tradução de conceitos e regras de ouro.
+- `01-projetos-existentes-producao/` — trilha para sistemas legados ou já em produção.
+- `02-projetos-novos/` — trilha para criação de projetos do zero.
+
+## Licença
+
+Distribuído sob a licença **MIT**. Consulte [LICENSE](LICENSE) para mais detalhes.

@@ -1,0 +1,26 @@
+# Material privado de estudo (não versionar)
+ExponencIA/
+
+# Sistema Operacional
+Thumbs.db
+ehthumbs.db
+desktop.ini
+.DS_Store
+
+# Editores e IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs, temporários e scratch
+*.log
+*.tmp
+.superpowers/
+
+# Variáveis de ambiente e segredos locais
+.env
+.env.*
+*.pem
+*.key
