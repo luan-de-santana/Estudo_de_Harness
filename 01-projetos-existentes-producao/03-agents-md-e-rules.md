@@ -17,6 +17,7 @@
 - `.agents/rules/*.md`:
   - Frontmatter YAML obrigatório com `trigger:` em **`snake_case`** (`always_on`, `model_decision`, `glob`, `manual`).
   - Se `trigger: glob`, usar `globs: "..."` (padrões separados por vírgula). Se `trigger: model_decision`, incluir `description: "..."` clara.
+  - *Nota CLI:* `trigger: manual` (`@`-menção) só funciona no App/IDE, não na CLI `agy`. Se usar a CLI, prefira `always_on`, `glob`, `model_decision` ou crie uma Skill (`.agents/skills/<nome>/SKILL.md`) acionável por `/nome`.
   - **Nunca** usar `paths:` (sintaxe do Claude Code) nem `alwaysOn`/`modelDecision` em camelCase, pois o Antigravity descarta silenciosamente arquivos com frontmatter inválido.
 
 ## 4. Prompt Pronto para Copiar
@@ -54,5 +55,5 @@ Ao terminar, liste os arquivos criados, mostre os globs/triggers configurados e 
 ## 5. Checklist de Validação Humana
 - [ ] O `AGENTS.md` está enxuto, sem frontmatter YAML e sem árvore de diretórios/texto genérico inchado?
 - [ ] Todos os comandos de build, teste e lint listados no `AGENTS.md` realmente existem e funcionam na sua máquina?
-- [ ] Todos os arquivos em `.agents/rules/*.md` possuem `trigger:` válido (`always_on`, `model_decision`, `glob`, `manual`) em `snake_case` (e nenhum usa `paths:`)?
+- [ ] Todos os arquivos em `.agents/rules/*.md` possuem `trigger:` válido (`always_on`, `model_decision`, `glob`, `manual`) em `snake_case` (e nenhum usa `paths:` nem depende de `manual` se você opera via CLI `agy`)?
 - [ ] Os `globs:` em `modulos-criticos.md` cobrem de fato as pastas/arquivos mais sensíveis do seu projeto em produção?

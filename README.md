@@ -21,9 +21,16 @@ Depois, escolha a trilha correspondente ao estado do seu projeto e execute os pr
 - **Núcleo primeiro, camada opcional depois:** execute o núcleo essencial (`01` a `06` em projetos existentes; `01` a `05` em projetos novos) antes de adicionar hooks no Windows, servidores MCP ou auditoria visual de UI.
 - **Valide os checklists:** cada prompt termina com um checklist de validação humana antes de avançar para o próximo passo.
 
+## Já usa versões anteriores deste guia?
+
+Se você já configurou o Harness em um projeto (existente ou novo) e quer apenas aplicar as atualizações recentes sem refazer do zero:
+
+- **[GUIA-ATUALIZACAO-HARNESS.md](GUIA-ATUALIZACAO-HARNESS.md)** — checklist por artefato e prompt de migração cirúrgica.
+
 ## Estrutura do repositório
 
 - `GUIA-HARNESS-ANTIGRAVITY.md` — visão geral, tradução de conceitos e regras de ouro.
+- `GUIA-ATUALIZACAO-HARNESS.md` — guia de atualização para projetos já configurados.
 - `01-projetos-existentes-producao/` — trilha para sistemas legados ou já em produção.
 - `02-projetos-novos/` — trilha para criação de projetos do zero.
 

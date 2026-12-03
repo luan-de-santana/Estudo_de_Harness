@@ -9,7 +9,7 @@
 - **Sessão:** **Nova conversa** na raiz do projeto.
 - **Nota Antigravity vs. Android Studio:**
   - Skills em `.agents/skills/<nome>/SKILL.md` funcionam por *progressive disclosure* (o Antigravity lê apenas `name` e `description` no início e carrega o corpo completo quando você pede ou invoca `/nome`).
-  - As skills de orquestração usam as primitivas nativas do Antigravity (`define_subagent` / `invoke_subagent` com `EnableWriteTools: false` para o `code-reviewer`). Se você estiver em uma sessão no Android Studio sem suporte a subagentes dinâmicos, a skill inclui fallback instruindo você a rodar o `/review` em uma **nova conversa limpa** em modo somente leitura.
+  - As skills de orquestração usam as primitivas nativas do Antigravity (`define_subagent` / `invoke_subagent` com `EnableWriteTools: false` para o `code-reviewer`, podendo também usar `run_workflow` para revisões multiângulo/fan-out ou `swarm` para trabalho paralelo em quadro compartilhado). Se você estiver em uma sessão no Android Studio sem suporte a subagentes dinâmicos, a skill inclui fallback instruindo você a rodar o `/review` em uma **nova conversa limpa** em modo somente leitura.
 
 ## 3. Artefatos Antigravity Envolvidos
 - `.agents/skills/implementar/SKILL.md`

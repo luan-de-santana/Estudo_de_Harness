@@ -2,14 +2,14 @@
 
 ## 1. Objetivo e Camada
 - **Camada:** Núcleo Essencial (obrigatório — fecha o ciclo operacional reutilizável para todas as fases do `PLAN.md`).
-- **Objetivo:** Criar as **Skills oficiais do Antigravity** em `.agents/skills/<nome>/SKILL.md` para orquestrar a implementação por waves (usando `define_subagent` / `invoke_subagent` com isolamento de workspace quando paralelo e `EnableWriteTools: false` no revisor Builder-Validator), garantir TDD rigoroso e capturar aprendizados em `.agents/knowledge/`.
+- **Objetivo:** Criar as **Skills oficiais do Antigravity** em `.agents/skills/<nome>/SKILL.md` para orquestrar a implementação por waves (usando `define_subagent` / `invoke_subagent`, `run_workflow` para fan-out/pipelines paralelos ou `swarm` em quadro compartilhado, mantendo `EnableWriteTools: false` no revisor Builder-Validator), garantir TDD rigoroso e capturar aprendizados em `.agents/knowledge/`.
 
 ## 2. Pré-requisitos e Sessão Recomendada
 - Passos `01` a `04` concluídos (Scaffold neutro verde).
 - **Sessão:** **Nova conversa** na raiz do projeto.
 - **Nota Antigravity vs. Android Studio:**
   - Skills `.agents/skills/*/SKILL.md` e memória `.agents/knowledge/` funcionam em qualquer IDE.
-  - A delegação automática via `define_subagent` / `invoke_subagent` (com workspaces `branch`/`share` para tasks paralelas da mesma wave e subagente `code-reviewer` somente leitura) usa o runtime completo do Antigravity; caso rode fora dele (ex.: sessão simples sem subagentes), as skills orientam o fallback sequencial com abertura de **conversa nova limpa** para o `/review`.
+  - A delegação automática via `define_subagent` / `invoke_subagent`, `run_workflow` (orquestração em Python embutido para waves/revisões multiângulo) e `swarm` (`/teamwork`) usa o runtime completo do Antigravity; caso rode fora dele (ex.: sessão simples sem subagentes), as skills orientam o fallback sequencial com abertura de **conversa nova limpa** para o `/review`.
 
 ## 3. Artefatos Antigravity Envolvidos
 - `.agents/skills/implementar/SKILL.md`
@@ -40,7 +40,7 @@ Workflow para executar uma task ou fase/wave do `PLAN.md`:
 1. Ler `AGENTS.md`, `SPEC.md`, `PLAN.md`, `.agents/state/tasks.json` e `.agents/knowledge/INDEX.md`.
 2. Verificar se as dependências da task/fase já têm `"passes": true` no `tasks.json`.
 3. **Execução por Waves (Paralelo vs. Sequencial)**:
-   - Se a fase tiver múltiplas tasks genuinamente independentes (arquivos distintos) e o ambiente suportar `define_subagent` + `invoke_subagent`, despachar trabalhadores especializados por domínio com contexto limpo e isolamento adequado (`inherit` para escopos disjuntos ou `branch`/`share` se precisar isolar).
+   - Se a fase tiver muitas tasks independentes ou exigir pipeline em estágios (ex.: implementar em paralelo e depois revisar/agregar), prefira `run_workflow` (Python embutido, `agy 1.5.9+`) ou `swarm` (`/teamwork`, quadro compartilhado); para delegações pontuais (como um trabalhador isolado ou o revisor `code-reviewer`), use `define_subagent` + `invoke_subagent` com isolamento adequado (`inherit` para escopos disjuntos ou `branch`/`share` para editar em paralelo).
    - Se forem sequenciais ou sem suporte a subagentes, executar 1 task por vez em ordem.
 4. **Ciclo TDD obrigatório em toda task**:
    - Escrever os testes críticos da task PRIMEIRO (RED) e rodar o comando de teste para **confirmar a falha** antes de implementar.

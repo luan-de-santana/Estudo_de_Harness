@@ -15,7 +15,7 @@ Este guia adapta e atualiza práticas modernas de engenharia de contexto e Harne
 ### O que foi atualizado com base no Antigravity e nas práticas de 2026
 1. **Adeus `.claude/` e `.opencode/` → Olá `.agents/` e `AGENTS.md`:**
    - O Antigravity descobre customizações automaticamente em **`.agents/`** na raiz do projeto (e `AGENTS.md` / `GEMINI.md` hierárquicos).
-   - Pastas antigas `.agents/workflows/` estão **deprecadas**; workflows reutilizáveis e slash commands vivem em **`.agents/skills/<nome>/SKILL.md`**.
+   - Pastas antigas `.agents/workflows/` em Markdown estão **deprecadas**; workflows reutilizáveis e slash commands vivem em **`.agents/skills/<nome>/SKILL.md`**. Para orquestrações programáticas em paralelo/estágios, use a primitiva dinâmica **`run_workflow`** (Python embutido, `agy 1.5.9+`).
 2. **`AGENTS.md` enxuto (Estudo ETH Zurich 2026 — Gloaguen et al.):**
    - Pesquisas de 2026 mostraram que `AGENTS.md` gigantes, autogerados ou cheios de árvores de diretórios óbvias aumentam consumo de tokens em >20% e reduzem a taxa de sucesso (~3%).
    - Regra atual: coloque no `AGENTS.md` **apenas o que não é inferível lendo o código** (comandos exatos de build/teste/lint, restrições críticas, armadilhas e decisões arquiteturais com o "porquê").
@@ -34,12 +34,12 @@ Este guia adapta e atualiza práticas modernas de engenharia de contexto e Harne
 | :--- | :--- | :--- |
 | **System Prompt do Projeto** | `CLAUDE.md` | `AGENTS.md` (padrão universal recomendado) ou `GEMINI.md` — sem frontmatter YAML; máx. `24 KB`/arquivo; orçamento agregado `20.000` tokens. |
 | **Exclusão de Contexto** | `.claudeignore` + `.gitignore` | `.gitignore` + `.aiexclude` (Android Studio / Gemini) + `.geminiignore`. *Nota: segredos nunca devem depender só de ignore.* |
-| **Regras Modulares por Escopo** | `.claude/rules/*.md` com `paths:` | `.agents/rules/*.md` com frontmatter YAML obrigatório: `trigger: always_on \| model_decision \| glob \| manual`, `description:` e `globs:` (em `snake_case`). |
+| **Regras Modulares por Escopo** | `.claude/rules/*.md` com `paths:` | `.agents/rules/*.md` com frontmatter YAML obrigatório: `trigger: always_on \| model_decision \| glob \| manual`, `description:` e `globs:` (em `snake_case`). *Nota: `trigger: manual` (`@`-menção) só funciona no App/IDE, não na CLI `agy`.* |
 | **Skills e Slash Commands** | `.claude/skills/<nome>/SKILL.md` / `.opencode/commands/` | `.agents/skills/<nome>/SKILL.md` (progressive disclosure: carrega só `name` e `description` no início; aciona como `/nome` ou automático). |
 | **Plano e Progresso** | `PLAN.md` com checkboxes | `PLAN.md` (Sprints → Fases/Waves → Tasks TDD) + `.agents/state/tasks.json` (estado de máquina com `"passes": false`). |
-| **Subagentes Especializados** | `.claude/agents/*.md` com `hooks:` | Primitivas nativas `define_subagent` e `invoke_subagent` (workspace `inherit` / `branch` / `share`, `EnableWriteTools: false` para revisor). |
-| **Hooks Determinísticos** | `.claude/settings.json` + `.sh` | `.agents/hooks.json` (`type: "command"`, eventos `SessionStart`, `PreToolUse`, `PostToolUse`, `PreInvocation`, `PostInvocation`, `Stop`) + scripts Windows. |
-| **MCP do Projeto** | `.claude/settings.json` / `.mcp/` | `~/.gemini/config/mcp_config.json` (global) ou `.agents/plugins/<nome>/plugin.json` + `mcp_config.json` (`stdio` ou `Streamable HTTP`). |
+| **Subagentes Especializados** | `.claude/agents/*.md` com `hooks:` | `define_subagent` e `invoke_subagent` (delegações pontuais; `EnableWriteTools: false` para revisor), **`run_workflow`** (fan-out/waves/pipelines em Python) e **`swarm`** (`/teamwork`, quadro compartilhado). |
+| **Hooks Determinísticos** | `.claude/settings.json` + `.sh` | `.agents/hooks.json` (`type: "command"`, eventos `SessionStart`, `PreToolUse`, `PostToolUse`, `PreInvocation`, `PostInvocation`, `Stop`) + scripts Windows (`PreToolUse` é *fail-closed*). |
+| **MCP do Projeto** | `.claude/settings.json` / `.mcp/` | `~/.gemini/config/mcp_config.json` (global), `.agents/mcp_config.json` (workspace direto) ou `.agents/plugins/<nome>/plugin.json` + `mcp_config.json` (`stdio` ou `Streamable HTTP`; valide com `agy plugin validate` e inspecione via `/mcp` e `/plugin` na CLI). |
 | **Memória Entre Sessões** | `.claude/rag.db` + `summarize.ts` | `.agents/knowledge/INDEX.md` + `YYYY-MM-DD-<topico>.md` + `dependency-map.md` (100% Markdown local no Git). |
 
 ---
@@ -47,7 +47,7 @@ Este guia adapta e atualiza práticas modernas de engenharia de contexto e Harne
 ## 3. Antigravity IDE / App / CLI vs. Android Studio (Kotlin)
 
 - **Funciona em ambos (portabilidade total):** `SPEC.md`, `AGENTS.md`, `GEMINI.md`, `.aiexclude`, `.gitignore`, `PLAN.md`, `.agents/state/tasks.json`, `.agents/rules/*.md`, `.agents/skills/*/SKILL.md` e `.agents/knowledge/`.
-- **Específico do runtime completo do Antigravity (IDE / App 2.0 / CLI `agy`):** `.agents/hooks.json`, `define_subagent`/`invoke_subagent` avançado e `/browser`. Se você edita um app Kotlin no Android Studio, mantenha o repositório aberto também no Antigravity IDE/App/CLI quando quiser rodar orquestração multiagente ou hooks automáticos — os arquivos versionados na pasta do projeto servem aos dois ambientes sem conflito.
+- **Específico do runtime completo do Antigravity (IDE / App 2.0 / CLI `agy`):** `.agents/hooks.json`, `define_subagent`/`invoke_subagent`, `run_workflow`, `swarm` e `/browser`. Se você edita um app Kotlin no Android Studio, mantenha o repositório aberto também no Antigravity IDE/App/CLI quando quiser rodar orquestração multiagente ou hooks automáticos — os arquivos versionados na pasta do projeto servem aos dois ambientes sem conflito.
 
 ---
 
@@ -59,6 +59,8 @@ Este guia adapta e atualiza práticas modernas de engenharia de contexto e Harne
 4. **Abordagem Modular em Camadas:**
    - **Núcleo Essencial:** Execute sempre na ordem exata (`01` → `06` em existentes; `01` → `05` em novos).
    - **Camada Avançada Opcional:** Use os prompts `opcional-*` (Hooks Windows, MCP/Plugins, UI/Visual) apenas quando a complexidade do projeto justificar.
+5. **Trava de Segurança na CLI em Produção (`agy 1.5.7+`):**
+   - A CLI `agy` inicia por padrão em **`Agent Mode: Auto`** (inclusive com `-p`). Em projetos em produção, configure `Agent Mode: Default` ou `Tool Permission: strict` via `/config` (ou use `--mode plan`) durante Discovery e alterações de risco alto.
 
 ---
 

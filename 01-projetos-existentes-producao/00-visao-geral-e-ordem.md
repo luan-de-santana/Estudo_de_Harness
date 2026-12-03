@@ -48,3 +48,5 @@ CAMADA AVANÇADA OPCIONAL (use conforme necessidade do projeto)
 
 ## Regra de Ouro em Produção
 **Nunca peça para o agente alterar código de negócio antes de concluir pelo menos os passos `01` a `04`.** Sem exclusão de ruído, mapa real e testes de caracterização, a IA faz suposições locais que causam regressões invisíveis em produção.
+
+- **Atenção na CLI (`agy 1.5.7+`):** Novas sessões na CLI iniciam por padrão em **`Agent Mode: Auto`**. Durante o Discovery (`02`) e alterações de alto risco em produção, configure `Agent Mode: Default` ou `Tool Permission: strict` via `/config` (ou inicie com `--mode plan`).

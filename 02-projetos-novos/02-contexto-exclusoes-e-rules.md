@@ -13,6 +13,7 @@
   - *Nota:* Se preferir separar regras específicas para Gemini, o Antigravity também descobre `GEMINI.md` com as mesmas regras.
 - `.gitignore`, `.aiexclude` e `.geminiignore` ajustados à linguagem/stack definida no `SPEC.md`.
 - `.agents/rules/*.md` com frontmatter YAML obrigatório em `snake_case` (`trigger: always_on | model_decision | glob | manual`, `globs:` e `description:` conforme o caso).
+  - *Nota CLI:* `trigger: manual` (`@`-menção) funciona apenas no App/IDE, não na CLI `agy`. Para fluxos de CLI, prefira `always_on`, `glob`, `model_decision` ou uma Skill (`.agents/skills/<nome>/SKILL.md`) acionável via `/nome`.
 
 ## 4. Prompt Pronto para Copiar
 
@@ -49,5 +50,5 @@ Ao terminar, apresente os caminhos criados e confirme todos os comandos que fica
 ## 5. Checklist de Validação Humana
 - [ ] Os comandos de build, teste e lint registrados no `AGENTS.md` fazem sentido para a stack que você escolheu?
 - [ ] O `AGENTS.md` está enxuto e sem regras genéricas redundantes?
-- [ ] As rules em `.agents/rules/*.md` usam `trigger:` em `snake_case` (`always_on`, `glob`, `model_decision`, `manual`) e `globs:` compatíveis com as extensões de arquivo da stack escolhida?
+- [ ] As rules em `.agents/rules/*.md` usam `trigger:` em `snake_case` (`always_on`, `glob`, `model_decision`, `manual`) e `globs:` compatíveis com as extensões de arquivo da stack escolhida (sem depender de `manual` se usar a CLI `agy`)?
 - [ ] **Ação antes do Passo `03`:** Feche esta conversa e abra uma **nova conversa limpa** para gerar o `PLAN.md` e `.agents/state/tasks.json`.

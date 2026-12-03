@@ -29,10 +29,10 @@ REGRAS TÉCNICAS OBRIGATÓRIAS DO ANTIGRAVITY:
    - Apenas `"type": "command"` é suportado.
    - `PreToolUse` e `PostToolUse` usam `{ "matcher": "...", "hooks": [...] }`.
    - `SessionStart`, `PreInvocation`, `PostInvocation` e `Stop` usam lista direta de handlers.
-   - Em `PreToolUse`, leia `toolCall.name` e `toolCall.args` do `stdin` e retorne `{"decision": "allow" | "deny" | "ask" | "force_ask", "reason": "..."}`.
+   - Em `PreToolUse`, o contrato é **estritamente *fail-closed*** (retornar `{}` ou exit code ≠ 0 bloqueia a chamada): leia `toolCall.name` e `toolCall.args` do `stdin` e retorne sempre `{"decision": "allow" | "deny" | "ask" | "force_ask" | "auto_approve" | "deny_unless_prior_grant", "reason": "..."}` (opcionalmente usando `"overwrite": {...}` para sanitizar argumentos em `toolCall.args`; note que `auto_approve` não sobrescreve bloqueios de sandbox/admin).
    - Em `PostToolUse`, retorne exatamente `{}` em `stdout`.
    - Em `SessionStart`, retorne o envelope aninhado exato `{"injectSteps": [{"systemMessage": {"systemMessage": "..."}}]}`.
-   - Em `Stop`, leia `terminationReason` e `executionNum`: NUNCA bloqueie quando `terminationReason` for `"USER_CANCELED"`, `"ERROR"`, `"MAX_INVOCATIONS"` ou `"MAX_FORCED_INVOCATIONS"`, e inclua trava anti-loop (se `executionNum > 2`, permita encerrar). Se testes falharem em `"NO_TOOL_CALL"`, retorne `{"decision": "continue", "reason": "..."}`.
+   - Em `Stop`, leia `terminationReason`, `executionNum` e `continuationActive`: encerre imediatamente para **qualquer `terminationReason` diferente de `"NO_TOOL_CALL"`** (como `"USER_CANCELED"`, `"ERROR"`, `"MAX_INVOCATIONS"`, `"MAX_FORCED_INVOCATIONS"`, `"MAX_TOKEN_BUDGET_EXCEEDED"`, `"TERMINAL_STEP_TYPE"`, etc.) e inclua trava anti-loop (se `executionNum > 2` ou `continuationActive` indicar ciclo repetido, permita encerrar). Se testes falharem em `"NO_TOOL_CALL"`, retorne `{"decision": "continue", "reason": "..."}`.
 
 Configure os seguintes hooks adequados à stack real definida no `AGENTS.md` (ajuste o `matcher` de edição para cobrir os nomes de step ativos na superfície em uso, ex.: `edit_file|write_file|write_to_file|replace_file_content`):
 1. **`protect-secrets-and-git` (`PreToolUse`, matcher `"*"`)**:
@@ -40,7 +40,7 @@ Configure os seguintes hooks adequados à stack real definida no `AGENTS.md` (aj
 2. **`post-edit-lint-and-fast-test` (`PostToolUse`, matcher `"edit_file|write_file|write_to_file|replace_file_content"`)**:
    - Roda o linter/typecheck rápido ou testes unitários rápidos da stack configurada no `AGENTS.md` (com timeout curto para não travar o fluxo) e retorna `{}`.
 3. **`stop-quality-gate` (`Stop`)**:
-   - Quando `terminationReason === "NO_TOOL_CALL"`, roda a suíte de testes definida no `AGENTS.md` (se houver código alterado) e verifica se alguma task em `.agents/state/tasks.json` foi marcada como `"done"` sem `"evidence"`; se falhar, retorna `{"decision": "continue", "reason": "..."}` explicando o que falta corrigir.
+   - Somente quando `terminationReason === "NO_TOOL_CALL"` (e respeitando `continuationActive` + trava de `executionNum`), roda a suíte de testes definida no `AGENTS.md` (se houver código alterado) e verifica se alguma task em `.agents/state/tasks.json` foi marcada como `"done"` sem `"evidence"`; se falhar, retorna `{"decision": "continue", "reason": "..."}` explicando o que falta corrigir.
 4. **`session-context-pointer` (`SessionStart`)**:
    - Retorna `{"injectSteps": [{"systemMessage": {"systemMessage": "Consulte .agents/knowledge/INDEX.md e .agents/state/tasks.json antes de implementar."}}]}`.
 
@@ -52,5 +52,5 @@ Ao concluir:
 ## 5. Checklist de Validação Humana
 - [ ] Todos os scripts em `.agents/hooks/` rodam nativamente no Windows sem exigir Bash/WSL/`jq`?
 - [ ] O `.agents/hooks.json` usa os eventos oficiais (`SessionStart`, `PreToolUse`, `PostToolUse`, `PreInvocation`, `PostInvocation`, `Stop`) e payloads `camelCase`?
-- [ ] Os testes simulados comprovaram bloqueio de segredos (`"deny"`) e execução limpa em edição normal (`"allow"`)?
-- [ ] O `Stop` hook possui trava anti-loop (`executionNum`) e ignora `USER_CANCELED`/`ERROR`?
+- [ ] Os testes simulados comprovaram retorno explícito de `{"decision": "allow"}` em edição normal (*fail-closed*) e bloqueio de segredos com `"deny"`?
+- [ ] O `Stop` hook possui trava anti-loop (`executionNum` / `continuationActive`) e encerra para qualquer `terminationReason != "NO_TOOL_CALL"`?
