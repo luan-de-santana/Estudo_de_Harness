@@ -27,10 +27,17 @@ Se você já configurou o Harness em um projeto (existente ou novo) e quer apena
 
 - **[GUIA-ATUALIZACAO-HARNESS.md](GUIA-ATUALIZACAO-HARNESS.md)** — checklist por artefato e prompt de migração cirúrgica.
 
+## Também usa OpenCode no projeto?
+
+Depois de concluir o núcleo do Harness (em projeto novo ou existente), use o anexo opcional para gerar um `opencode.json` sob medida a partir do seu `.aiexclude`, `.agents/rules/` e `AGENTS.md`:
+
+- **[ANEXO-OPENCODE.md](ANEXO-OPENCODE.md)** — integração opcional com OpenCode (Android Studio, VS Code ou terminal, com DeepSeek ou qualquer API).
+
 ## Estrutura do repositório
 
 - `GUIA-HARNESS-ANTIGRAVITY.md` — visão geral, tradução de conceitos e regras de ouro.
 - `GUIA-ATUALIZACAO-HARNESS.md` — guia de atualização para projetos já configurados.
+- `ANEXO-OPENCODE.md` — anexo opcional para gerar `opencode.json` reutilizando o Harness já pronto.
 - `01-projetos-existentes-producao/` — trilha para sistemas legados ou já em produção.
 - `02-projetos-novos/` — trilha para criação de projetos do zero.
 

@@ -24,6 +24,7 @@ CAMADA AVANÇADA OPCIONAL (use conforme necessidade do projeto)
   06. Hooks Determinísticos no Windows (.agents/hooks.json)
   07. Servidores MCP & Plugins (.agents/plugins/ ou mcp_config.json)
   08. Direção Estética & Validação Visual de UI (para apps web/mobile)
+  Anexo. Integração com OpenCode (opencode.json a partir do Harness pronto)
 ```
 
 ---
@@ -40,6 +41,7 @@ CAMADA AVANÇADA OPCIONAL (use conforme necessidade do projeto)
 | `06` | [06-opcional-hooks-windows.md](06-opcional-hooks-windows.md) | Avançado | Nova conversa | `.agents/hooks.json` + scripts Windows (`PreToolUse`, `PostToolUse`, `Stop`, `PreInvocation`) |
 | `07` | [07-opcional-mcp-e-plugins.md](07-opcional-mcp-e-plugins.md) | Avançado | Nova conversa | `.agents/plugins/<nome>/` ou `mcp_config.json` |
 | `08` | [08-opcional-direcao-e-validacao-ui.md](08-opcional-direcao-e-validacao-ui.md) | Avançado | Nova conversa | Direção estética aprovada + verificação visual contínua |
+| `Anexo` | [ANEXO-OPENCODE.md](../ANEXO-OPENCODE.md) | Opcional | Nova conversa | `opencode.json` gerado a partir do `.aiexclude`, `.agents/rules/` e `AGENTS.md` |
 
 ---
 

@@ -48,6 +48,7 @@ Este guia adapta e atualiza práticas modernas de engenharia de contexto e Harne
 
 - **Funciona em ambos (portabilidade total):** `SPEC.md`, `AGENTS.md`, `GEMINI.md`, `.aiexclude`, `.gitignore`, `PLAN.md`, `.agents/state/tasks.json`, `.agents/rules/*.md`, `.agents/skills/*/SKILL.md` e `.agents/knowledge/`.
 - **Específico do runtime completo do Antigravity (IDE / App 2.0 / CLI `agy`):** `.agents/hooks.json`, `define_subagent`/`invoke_subagent`, `run_workflow`, `swarm` e `/browser`. Se você edita um app Kotlin no Android Studio, mantenha o repositório aberto também no Antigravity IDE/App/CLI quando quiser rodar orquestração multiagente ou hooks automáticos — os arquivos versionados na pasta do projeto servem aos dois ambientes sem conflito.
+- **Uso conjunto com OpenCode (ex.: Android Studio + DeepSeek / outras APIs):** o OpenCode já lê `AGENTS.md` e `.agents/skills/*/SKILL.md` nativamente, mas ignora `.aiexclude`, `.agents/hooks.json` e o frontmatter de `.agents/rules/*.md`. Para reutilizar o Harness no OpenCode com segurança, execute o anexo opcional [ANEXO-OPENCODE.md](ANEXO-OPENCODE.md) após concluir o núcleo do projeto.
 
 ---
 
