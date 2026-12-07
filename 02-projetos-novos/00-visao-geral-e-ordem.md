@@ -25,6 +25,7 @@ CAMADA AVANÇADA OPCIONAL (use conforme necessidade do projeto)
   07. Servidores MCP & Plugins (.agents/plugins/ ou mcp_config.json)
   08. Direção Estética & Validação Visual de UI (para apps web/mobile)
   Anexo. Integração com OpenCode (opencode.json a partir do Harness pronto)
+  Anexo. Integração com Claude Code (CLAUDE.md + .claude/ a partir do Harness pronto)
 ```
 
 ---
@@ -42,6 +43,7 @@ CAMADA AVANÇADA OPCIONAL (use conforme necessidade do projeto)
 | `07` | [07-opcional-mcp-e-plugins.md](07-opcional-mcp-e-plugins.md) | Avançado | Nova conversa | `.agents/plugins/<nome>/` ou `mcp_config.json` |
 | `08` | [08-opcional-direcao-e-validacao-ui.md](08-opcional-direcao-e-validacao-ui.md) | Avançado | Nova conversa | Direção estética aprovada + verificação visual contínua |
 | `Anexo` | [ANEXO-OPENCODE.md](../ANEXO-OPENCODE.md) | Opcional | Nova conversa | `opencode.json` gerado a partir do `.aiexclude`, `.agents/rules/` e `AGENTS.md` |
+| `Anexo` | [ANEXO-CLAUDE-CODE.md](../ANEXO-CLAUDE-CODE.md) | Opcional | Nova conversa | `CLAUDE.md` (`@AGENTS.md`), `.claude/settings.json` e pontes leves para rules/skills/MCP |
 
 ---
 
