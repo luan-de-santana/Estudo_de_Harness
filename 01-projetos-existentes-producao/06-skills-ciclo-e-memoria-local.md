@@ -9,7 +9,7 @@
 - **Sessão:** **Nova conversa** na raiz do projeto.
 - **Nota Antigravity vs. Android Studio:**
   - Skills em `.agents/skills/<nome>/SKILL.md` funcionam por *progressive disclosure* (o Antigravity lê apenas `name` e `description` no início e carrega o corpo completo quando você pede ou invoca `/nome`).
-  - As skills de orquestração usam as primitivas nativas do Antigravity (`define_subagent` / `invoke_subagent` com `EnableWriteTools: false` para o `code-reviewer`, podendo também usar `run_workflow` para revisões multiângulo/fan-out ou `swarm` para trabalho paralelo em quadro compartilhado). Se você estiver em uma sessão no Android Studio sem suporte a subagentes dinâmicos, a skill inclui fallback instruindo você a rodar o `/review` em uma **nova conversa limpa** em modo somente leitura.
+  - As skills de orquestração usam as primitivas nativas do Antigravity (`define_subagent` / `invoke_subagent` com `EnableWriteTools: false` para o `code-reviewer`, ou opcionalmente um agente customizado versionado em `.agents/agents/code-reviewer.md`, podendo também usar `run_workflow` para revisões multiângulo/fan-out ou `swarm` para trabalho paralelo em quadro compartilhado). Se você estiver em uma sessão no Android Studio sem suporte a subagentes dinâmicos, a skill inclui fallback instruindo você a rodar o `/review` em uma **nova conversa limpa** em modo somente leitura.
 
 ## 3. Artefatos Antigravity Envolvidos
 - `.agents/skills/implementar/SKILL.md`
@@ -49,7 +49,7 @@ Workflow obrigatório ao pedir para implementar uma task ou fase do `PLAN.md`:
 
 ### 3. `.agents/skills/review/SKILL.md` (`name: review`)
 Workflow Builder-Validator em contexto limpo e somente leitura:
-- Instruir o agente principal a despachar um subagente revisor isolado usando `define_subagent` + `invoke_subagent` (com `EnableWriteTools: false`, passando apenas `SPEC.md`, `AGENTS.md`, `PLAN.md`, `dependency-map.md` e o diff/arquivos alterados — sem o histórico da implementação). Caso o ambiente atual não tenha ferramenta de subagente, orientar explicitamente o usuário a abrir uma **nova conversa limpa** para executar o review sem modificar arquivos.
+- Instruir o agente principal a despachar um subagente revisor isolado usando `define_subagent` + `invoke_subagent` (com `EnableWriteTools: false`, passando apenas `SPEC.md`, `AGENTS.md`, `PLAN.md`, `dependency-map.md` e o diff/arquivos alterados — sem o histórico da implementação). Opcionalmente, você também pode versionar o revisor somente leitura em `.agents/agents/code-reviewer.md` (restringindo `tools:` a leitura). Caso o ambiente atual não tenha ferramenta de subagente, orientar explicitamente o usuário a abrir uma **nova conversa limpa** para executar o review sem modificar arquivos.
 - Classificar cada achado em:
   - `BLOQUEANTE`: quebra produção, viola restrição crítica, falha teste ou falta contrato.
   - `IMPORTANTE`: edge case sem tratamento, violação de convenção ou acoplamento indevido.

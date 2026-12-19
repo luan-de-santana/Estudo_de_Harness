@@ -2,14 +2,14 @@
 
 ## 1. Objetivo e Camada
 - **Camada:** Núcleo Essencial (obrigatório — fecha o ciclo operacional reutilizável para todas as fases do `PLAN.md`).
-- **Objetivo:** Criar as **Skills oficiais do Antigravity** em `.agents/skills/<nome>/SKILL.md` para orquestrar a implementação por waves (usando `define_subagent` / `invoke_subagent`, `run_workflow` para fan-out/pipelines paralelos ou `swarm` em quadro compartilhado, mantendo `EnableWriteTools: false` no revisor Builder-Validator), garantir TDD rigoroso e capturar aprendizados em `.agents/knowledge/`.
+- **Objetivo:** Criar as **Skills oficiais do Antigravity** em `.agents/skills/<nome>/SKILL.md` para orquestrar a implementação por waves (usando `define_subagent` / `invoke_subagent`, ou agentes customizados versionados em `.agents/agents/<nome>.md`, `run_workflow` para fan-out/pipelines paralelos ou `swarm` em quadro compartilhado, mantendo `EnableWriteTools: false` no revisor Builder-Validator), garantir TDD rigoroso e capturar aprendizados em `.agents/knowledge/`.
 
 ## 2. Pré-requisitos e Sessão Recomendada
 - Passos `01` a `04` concluídos (Scaffold neutro verde).
 - **Sessão:** **Nova conversa** na raiz do projeto.
 - **Nota Antigravity vs. Android Studio:**
   - Skills `.agents/skills/*/SKILL.md` e memória `.agents/knowledge/` funcionam em qualquer IDE.
-  - A delegação automática via `define_subagent` / `invoke_subagent`, `run_workflow` (orquestração em Python embutido para waves/revisões multiângulo) e `swarm` (`/teamwork`) usa o runtime completo do Antigravity; caso rode fora dele (ex.: sessão simples sem subagentes), as skills orientam o fallback sequencial com abertura de **conversa nova limpa** para o `/review`.
+  - A delegação automática via `.agents/agents/*.md`, `define_subagent` / `invoke_subagent`, `run_workflow` (orquestração em Python embutido para waves/revisões multiângulo) e `swarm` (`/teamwork`) usa o runtime completo do Antigravity; caso rode fora dele (ex.: sessão simples sem subagentes), as skills orientam o fallback sequencial com abertura de **conversa nova limpa** para o `/review`.
 
 ## 3. Artefatos Antigravity Envolvidos
 - `.agents/skills/implementar/SKILL.md`
@@ -51,7 +51,7 @@ Workflow para executar uma task ou fase/wave do `PLAN.md`:
 
 ### 3. `.agents/skills/review/SKILL.md` (`name: review`)
 Workflow Builder-Validator em contexto limpo e somente leitura:
-- Instruir o agente a despachar um subagente revisor via `define_subagent` (`EnableWriteTools: false`) + `invoke_subagent`, entregando apenas `SPEC.md`, `AGENTS.md`, `PLAN.md`, `.agents/state/tasks.json` e os arquivos/diff da fase (nunca a conversa de implementação). Caso não haja ferramenta de subagente na interface atual, orientar o usuário a rodar o review em uma **nova conversa limpa** em modo somente leitura.
+- Instruir o agente a despachar um subagente revisor via `define_subagent` (`EnableWriteTools: false`) + `invoke_subagent`, entregando apenas `SPEC.md`, `AGENTS.md`, `PLAN.md`, `.agents/state/tasks.json` e os arquivos/diff da fase (nunca a conversa de implementação). Opcionalmente, o revisor somente leitura também pode ser versionado no Git em `.agents/agents/code-reviewer.md` (com `tools:` restrito a leitura). Caso não haja ferramenta de subagente na interface atual, orientar o usuário a rodar o review em uma **nova conversa limpa** em modo somente leitura.
 - Avaliar: aderência ao `SPEC.md`, aderência ao `AGENTS.md`, cobertura real dos testes críticos (se não passam por acidente) e qualidade/duplicação.
 - Classificar cada achado em `BLOQUEANTE`, `IMPORTANTE` ou `SUGESTÃO` e NÃO editar nenhum arquivo — apenas reportar o veredicto.
 

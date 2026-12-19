@@ -7,7 +7,7 @@
 ## 2. Pré-requisitos e Sessão Recomendada
 - Núcleo Essencial (`01` a `06`) configurado.
 - Ter **Python** ou **Node.js** disponível no `PATH` do Windows (ou usar PowerShell) para executar os scripts dos hooks — **nunca** use scripts bash `.sh` com `jq`/`chmod +x` no Windows.
-- **Compatibilidade IDE:** `.agents/hooks.json` é executado pelo runtime completo do **Antigravity (IDE / App 2.0 / CLI `agy`)**. Se você também abre o projeto no Android Studio (ex.: Kotlin), os hooks simplesmente ficam inativos fora do runtime Antigravity sem atrapalhar o Gradle/IDE.
+- **Compatibilidade IDE:** `.agents/hooks.json` é executado pelo runtime completo do **Antigravity (IDE / App 2.0 / CLI `agy`)**. Em *Restricted Mode*, hooks de workspace ficam bloqueados até você aprovar a confiança na pasta do projeto. Se você também abre o projeto no Android Studio (ex.: Kotlin), os hooks simplesmente ficam inativos fora do runtime Antigravity sem atrapalhar o Gradle/IDE.
 - **Sessão:** Nova conversa na raiz do projeto.
 
 ## 3. Artefatos Antigravity Envolvidos
@@ -32,8 +32,8 @@ REGRAS TÉCNICAS OBRIGATÓRIAS DO ANTIGRAVITY:
    - Apenas `"type": "command"` é suportado.
    - `PreToolUse` e `PostToolUse` usam estrutura agrupada `{ "matcher": "...", "hooks": [...] }`.
    - `SessionStart`, `PreInvocation`, `PostInvocation` e `Stop` usam lista direta de handlers (sem `matcher`).
-   - Em `PreToolUse`, o contrato é **estritamente *fail-closed*** (retornar `{}` ou exit code ≠ 0 bloqueia a chamada): leia `toolCall.name` e `toolCall.args` do `stdin` e retorne sempre `{"decision": "allow" | "deny" | "ask" | "force_ask" | "auto_approve" | "deny_unless_prior_grant", "reason": "..."}` (opcionalmente usando `"overwrite": {...}` para sanitizar argumentos em `toolCall.args`; note que `auto_approve` não sobrescreve bloqueios de sandbox/admin).
-   - Em `PostToolUse`, retorne exatamente `{}` em `stdout` após executar a checagem (erros/avisos vão para `stderr`/log).
+   - Em `PreToolUse`, hooks de usuário/workspace são **fail-open** em erros (exit ≠ 0, binário ausente, timeout ou JSON inválido) e assumem `"allow"` quando `decision` é omitida em exit `0` (`agy 1.5.30+`; apenas hooks organizacionais/sandbox são *fail-closed*): leia `toolCall.name` e `toolCall.args` do `stdin`, retorne sempre `{"decision": "allow" | "deny" | "ask" | "force_ask" | "auto_approve" | "deny_unless_prior_grant", "reason": "..."}` (opcionalmente usando `"overwrite": {...}` para sanitizar argumentos em `toolCall.args`; note que `auto_approve` não sobrescreve bloqueios de sandbox/admin) e **envolva os scripts de segurança em `try/except`** para, em caso de erro interno, sair com **exit code `0`** emitindo explicitamente `{"decision": "deny", "reason": "..."}`.
+   - Em `PostToolUse`, retorne `{}` em `stdout` para manter a saída original intacta (erros/avisos vão para `stderr`/log) ou `{"overwriteResult": "..."}` quando precisar mascarar/substituir o output da ferramenta antes que o modelo o leia.
    - Em `SessionStart`, retorne o envelope aninhado exato `{"injectSteps": [{"systemMessage": {"systemMessage": "..."}}]}`.
    - Em `Stop`, leia `terminationReason`, `executionNum` e `continuationActive`: encerre imediatamente para **qualquer `terminationReason` diferente de `"NO_TOOL_CALL"`** (como `"USER_CANCELED"`, `"ERROR"`, `"MAX_INVOCATIONS"`, `"MAX_FORCED_INVOCATIONS"`, `"MAX_TOKEN_BUDGET_EXCEEDED"`, `"TERMINAL_STEP_TYPE"`, etc.) e garanta proteção anti-loop (ex.: se `executionNum > 2` ou `continuationActive` indicar ciclo repetido, permita encerrar). Para continuar quando testes falharem em `"NO_TOOL_CALL"`, retorne `{"decision": "continue", "reason": "..."}`.
 
@@ -57,5 +57,5 @@ Ao terminar:
 ## 5. Checklist de Validação Humana
 - [ ] Todos os scripts em `.agents/hooks/` funcionam no Windows sem depender de Bash/WSL/`jq`?
 - [ ] O `.agents/hooks.json` usa nomes de eventos válidos (`SessionStart`, `PreToolUse`, `PostToolUse`, `PreInvocation`, `PostInvocation`, `Stop`) e chaves `camelCase`?
-- [ ] Os scripts `PreToolUse` retornam explicitamente `{"decision": "allow"}` no caminho feliz (*fail-closed*) e bloqueiam segredos com `"deny"` nos testes com JSON simulado?
+- [ ] Os scripts `PreToolUse` retornam explicitamente `{"decision": "allow"}` no caminho feliz, tratam exceções internas emitindo `{"decision": "deny"}` com exit `0` (já que hooks de workspace são *fail-open*) e bloqueiam segredos nos testes com JSON simulado?
 - [ ] O hook de `Stop` encerra para qualquer `terminationReason != "NO_TOOL_CALL"` e possui trava anti-loop (`executionNum` / `continuationActive`) para não travar a sessão em ciclo infinito?

@@ -10,7 +10,7 @@
 - **Transportes suportados pelo Antigravity:** `stdio` (local) e `Streamable HTTP` (remoto). Transporte legado HTTP+SSE não é suportado nativamente.
 
 ## 3. Artefatos Antigravity Envolvidos
-- Plugin de workspace versionado: `.agents/plugins/<nome>/plugin.json` + `.agents/plugins/<nome>/mcp_config.json` (valide com `agy plugin validate <caminho>`).
+- Plugin de workspace versionado: `.agents/plugins/<nome>/plugin.json` + `.agents/plugins/<nome>/mcp_config.json` (valide com `agy plugin validate --strict <caminho>`, que também detecta UTF-8 BOM no Windows e transportes SSE legados).
 - Configuração direta no workspace (sem empacotar plugin): `.agents/mcp_config.json`.
 - Ou configuração global do usuário: `~/.gemini/config/mcp_config.json`.
 
@@ -34,12 +34,12 @@ FASE 2 — CONFIGURAÇÃO (somente após minha escolha):
 - Configure usando transporte `stdio` ou `Streamable HTTP` (NÃO use SSE legado).
 - Nunca escreva senhas, tokens ou chaves reais em arquivos versionados — use variáveis de ambiente.
 - Se criarmos um servidor MCP customizado no projeto, inclua validações estritas de entrada, descrições claras em todos os parâmetros, tratamento de erro explícito sem derrubar o servidor e um `README.md` com os passos exatos de instalação.
-- Se criar um plugin em `.agents/plugins/<nome>/`, valide com `agy plugin validate <caminho-do-plugin>` antes de finalizar.
+- Se criar um plugin em `.agents/plugins/<nome>/`, valide com `agy plugin validate --strict <caminho-do-plugin>` antes de finalizar (captura problemas comuns no Windows como UTF-8 BOM em JSON e transportes legados).
 - Ao final, explique como verificar as tools (**Additional Options (...) > MCP Servers** na IDE/App ou `/mcp` e `/plugin` na CLI `agy`) e execute uma chamada de validação.
 ````
 
 ## 5. Checklist de Validação Humana
 - [ ] O MCP configurado realmente elimina trabalho manual repetitivo ou melhora a verificação (ex.: consultar schema local, validar endpoints/UI)?
 - [ ] Nenhuma credencial sensível foi gravada em texto puro em arquivos versionados?
-- [ ] Se houver plugin em `.agents/plugins/`, o comando `agy plugin validate` passou sem erros?
+- [ ] Se houver plugin em `.agents/plugins/`, o comando `agy plugin validate --strict` passou sem erros?
 - [ ] O servidor aparece conectado em **Additional Options (...) > MCP Servers** (ou `/mcp` na CLI) e respondeu a uma chamada de teste?
